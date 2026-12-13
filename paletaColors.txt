@@ -1,0 +1,4 @@
+    colorPrimariContenidor : Color = MaterialTheme.colorScheme.primaryContainer,
+    colorPrimariText : Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    colorPrimariSeleccionat : Color = MaterialTheme.colorScheme.primary,
+    colorPrimariTextSeleccionat : Color = MaterialTheme.colorScheme.onPrimary,

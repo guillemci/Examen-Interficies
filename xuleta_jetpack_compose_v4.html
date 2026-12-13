@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+
+<html lang="ca">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Xuleta V4 — Jetpack Compose / Kotlin</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--panel:#fff;--text:#20242b;--muted:#606b78;--line:#dce1e7;--accent:#3569c8;--code:#eef1f5}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--panel:#1d2229;--text:#e8edf3;--muted:#aab4c0;--line:#343c47;--accent:#8db4ff;--code:#11161d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 1120px)/2))}
+h1{font-size:1.35rem;margin:0 0 3px}header p{margin:0;color:var(--muted);font-size:.9rem}
+main{max-width:1120px;margin:22px auto;padding:0 18px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:104px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+aside a{display:block;color:var(--muted);text-decoration:none;padding:4px 2px;font-size:.9rem}aside a:hover{color:var(--accent)}
+#search{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;margin:0 0 16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;scroll-margin-top:95px}
+h2{font-size:1.18rem;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:1rem;margin:18px 0 7px}
+p{margin:7px 0}ul,ol{padding-left:22px}li{margin:3px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{overflow:auto;background:var(--code);padding:13px;border-radius:8px;line-height:1.45;font-size:.86rem}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%;margin:9px 0;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{color:var(--muted)}
+.note{border-left:3px solid var(--accent);padding:8px 12px;background:var(--code);border-radius:4px;margin:10px 0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--muted);font-size:.78rem}
+.hidden{display:none!important}.small{color:var(--muted);font-size:.88rem}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}aside strong{grid-column:1/-1}}
+
+@media print{header{position:static}aside,#search,#count{display:none}main{display:block}section{break-inside:auto;border:0;padding:8px}pre{white-space:pre-wrap}body{background:white;color:black}}
+</style>
+</head>
+<body>
+<header><h1>Xuleta V4 — Jetpack Compose / Kotlin</h1><p>Temari teòric estudiat · cerca per sintaxi, classe, funció, paràmetre o concepte</p></header>
+<main>
+<aside><strong>Índex</strong><a href="#dependencies">Dependències / configuració ràpida</a><a href="#basics">Conceptes bàsics / Preview</a>
+<a href="#layout">Row / Column / Box</a><a href="#alignment">Alignment / Arrangement</a><a href="#modifiers">Modifier i mida</a><a href="#text">Text / Spacer</a><a href="#theme">Material 3 / Theme</a><a href="#resources">Resources / traduccions</a><a href="#state">remember / State</a><a href="#callbacks">Lambdes / callbacks</a><a href="#controls">Button / Switch / clickable</a><a href="#lazy">Lazy layouts / key</a><a href="#scroll">Scroll</a><a href="#scaffold">Scaffold</a><a href="#navigation">Navigation tipada</a><a href="#signatures">Taula de signatures</a><a href="#imports">Imports habituals</a>
+</aside>
+<div>
+<input aria-label="Cerca a la xuleta" id="search" placeholder="Cerca: fillMaxWidth, onClick, key, Typography..." type="search"/>
+<p class="small" id="count">Mostrant tots els apartats. Escriu per filtrar.</p>
+<section id="dependencies"><h2>Dependències i configuració ràpida</h2><p>Navigation Compose tipada i Kotlin Serialization. Afegeix les línies als blocs existents, sense duplicar-los.</p><h3>app/build.gradle.kts (Module: app)</h3><pre><code>plugins {
+  // Kotlin serialization plugin for type safe routes and navigation arguments
+  kotlin("plugin.serialization") version "2.0.21"
+}
+
+dependencies {
+  val nav_version = "2.10.2"
+
+  // Jetpack Compose integration
+  implementation("androidx.navigation:navigation-compose:$nav_version")
+
+  // Views/Fragments integration
+  implementation("androidx.navigation:navigation-fragment:$nav_version")
+  implementation("androidx.navigation:navigation-ui:$nav_version")
+
+  // Feature module support for Fragments
+  implementation("androidx.navigation:navigation-dynamic-features-fragment:$nav_version")
+
+  // Testing Navigation
+  androidTestImplementation("androidx.navigation:navigation-testing:$nav_version")
+
+  // JSON serialization library, works with the Kotlin serialization plugin
+  implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+}</code></pre><div class="note">Afegeix les línies als blocs existents. Les versions són les proporcionades als apunts i no s’han verificat. El plugin ha de coincidir amb la versió de Kotlin; si ja està declarat al projecte o al catàleg de versions, no el dupliquis. Fragments, Dynamic Features i Testing són opcionals per a Compose.</div><h3>2. Sync Now i imports</h3><p>Prem <b>Sync Now</b> a Android Studio.</p><pre><code>import androidx.navigation.compose.*
+import androidx.navigation.NavHostController
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable</code></pre><h3>3. Comprovació mínima</h3><pre><code>@Serializable
+object Inici
+
+@Serializable
+data class Detall(val id: Int)</code></pre><p>Vegeu <a href="#navigation">Navigation tipada</a> per a NavHost, composable, navigate i toRoute.</p></section><section id="basics"><h2>0. Conceptes bàsics i Preview</h2><p>La composició inicial construeix la UI. La recomposició torna a executar els composables que necessiten actualitzar-se quan canvia un estat observat; Compose pot ometre els que no han canviat. No repinta constantment tota la pantalla.</p><p>@Composable marca una funció que participa en la composició. @Preview permet previsualitzar-la a Android Studio sense executar l’aplicació.</p><pre><code>@Preview(name = "Inici", showBackground = true,
+    backgroundColor = 0xFFFFFFFF, widthDp = 360,
+    heightDp = 640, showSystemUi = false, locale = "ca")
+@Composable
+fun IniciPreview() {
+    MaterialTheme { Text("Hola") }
+}</code></pre><p>Altres paràmetres: group, fontScale, uiMode, device, apiLevel. Una preview normalment no rep paràmetres obligatoris. Les funcions composables poden rebre Modifier = Modifier per ser reutilitzables.</p></section><section id="layout"><h2>1. Row, Column i Box</h2>
+<p>Són contenidors de layout que organitzen els Composables fills.</p>
+<table><tr><th>Composable</th><th>Distribució</th><th>Paràmetres típics</th></tr>
+<tr><td><code>Row</code></td><td>Horitzontal</td><td><code>horizontalArrangement</code>, <code>verticalAlignment</code>, <code>modifier</code></td></tr>
+<tr><td><code>Column</code></td><td>Vertical</td><td><code>verticalArrangement</code>, <code>horizontalAlignment</code>, <code>modifier</code></td></tr>
+<tr><td><code>Box</code></td><td>Superposa/posiciona fills dins la mateixa àrea</td><td><code>contentAlignment</code>, <code>modifier</code></td></tr></table>
+<pre><code>Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text("Esquerra")
+    Text("Dreta")
+}
+
+Column(
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalAlignment = Alignment.CenterHorizontally
+) {
+    Text("Un")
+    Text("Dos")
+}
+
+Box(contentAlignment = Alignment.Center) {
+    Text("Al centre")
+}</code></pre>
+<p><code>Box</code> permet alinear cada fill individualment amb <code>Modifier.align(...)</code>, dins l'àmbit de Box.</p>
+<pre><code>Box {
+    Text("Dalt a l'esquerra", Modifier.align(Alignment.TopStart))
+    Text("Baix a la dreta", Modifier.align(Alignment.BottomEnd))
+}</code></pre>
+</section>
+<section id="alignment"><h2>2. Alignment i Arrangement</h2>
+<p><b>Alignment</b> alinea un element dins l'espai disponible. <b>Arrangement</b> distribueix diversos fills al llarg de l'eix principal d'un Row o Column.</p>
+<table><tr><th>Alignment</th><th>Ús</th></tr>
+<tr><td><code>Alignment.Center</code></td><td>Centre (habitual en Box)</td></tr>
+<tr><td><code>Alignment.CenterHorizontally</code></td><td>Centre horitzontal (Column)</td></tr>
+<tr><td><code>Alignment.CenterVertically</code></td><td>Centre vertical (Row)</td></tr>
+<tr><td><code>Alignment.TopStart</code>, <code>BottomEnd</code>, etc.</td><td>Posicions relatives dins Box</td></tr></table>
+<table><tr><th>Arrangement</th><th>Comportament</th></tr>
+<tr><td><code>Arrangement.Start</code> / <code>End</code></td><td>Inici / final de l'eix principal</td></tr>
+<tr><td><code>Arrangement.Center</code></td><td>Centra el conjunt de fills</td></tr>
+<tr><td><code>Arrangement.SpaceBetween</code></td><td>Espai entre fills, sense espai als extrems</td></tr>
+<tr><td><code>Arrangement.SpaceAround</code></td><td>Espai al voltant de cada fill</td></tr>
+<tr><td><code>Arrangement.SpaceEvenly</code></td><td>Espais iguals entre fills i extrems</td></tr>
+<tr><td><code>Arrangement.spacedBy(8.dp)</code></td><td>Separació fixa entre fills</td></tr></table>
+<div class="note"><b>No confondre:</b> en Row, l'eix principal és horitzontal; en Column, vertical. No existeix <code>Arrangement.vertical</code>: s'utilitza <code>Arrangement</code> amb els valors anteriors al paràmetre corresponent, p. ex. <code>verticalArrangement</code>.</div>
+<h3>Totes les alineacions per scope</h3><table><tr><th>Box: Alignment</th><th>Start</th><th>Centre</th><th>End</th></tr><tr><td>Dalt</td><td>TopStart</td><td>TopCenter</td><td>TopEnd</td></tr><tr><td>Centre</td><td>CenterStart</td><td>Center</td><td>CenterEnd</td></tr><tr><td>Baix</td><td>BottomStart</td><td>BottomCenter</td><td>BottomEnd</td></tr></table><table><tr><th>Scope</th><th>Alignment</th><th>Arrangement</th></tr><tr><td>Row</td><td>Top, CenterVertically, Bottom</td><td>Start, Center, End</td></tr><tr><td>Column</td><td>Start, CenterHorizontally, End</td><td>Top, Center, Bottom</td></tr><tr><td>Ambdós</td><td>Segons l’eix transversal</td><td>SpaceBetween, SpaceAround, SpaceEvenly, spacedBy(...)</td></tr></table><p>Prefixos: Alignment. i Arrangement. respectivament. Start/End segueixen la direcció del text. Arrangement.Horizontal i Arrangement.Vertical són tipus, no valors.</p><pre><code>Box(Modifier.size(150.dp)) {
+    Text("A", Modifier.align(Alignment.TopEnd))
+    Text("B", Modifier.align(Alignment.BottomStart)
+        .offset(x = 8.dp, y = (-4).dp).zIndex(1f))
+}
+Row(verticalAlignment = Alignment.Top) {
+    Text("A", Modifier.align(Alignment.Bottom))
+}
+Column(horizontalAlignment = Alignment.Start) {
+    Text("B", Modifier.align(Alignment.End))
+}</code></pre><p>offset desplaça sense reservar espai nou; zIndex més alt dibuixa davant dels germans.</p></section>
+<section id="modifiers"><h2>3. Modifier, padding, border i mida</h2>
+<p>Els modifiers decoren, dimensionen, posicionen o afegeixen comportament a un Composable. L'ordre de la cadena importa.</p>
+<pre><code>Modifier
+    .fillMaxWidth()
+    .padding(16.dp)
+    .border(1.dp, Color.Gray)
+    .clickable { /* acció */ }</code></pre>
+<ul><li><code>padding(16.dp)</code>: afegeix espai interior al voltant del contingut (segons on s'aplica a la cadena).</li>
+<li><code>border(width, color, shape)</code>: dibuixa una vora.</li>
+<li><code>size(100.dp)</code>, <code>width(...)</code>, <code>height(...)</code>: dimensions.</li>
+<li><code>fillMaxWidth(fraction)</code>, <code>fillMaxHeight(fraction)</code>, <code>fillMaxSize()</code>: ocupa una fracció o tot l'espai màxim ofert pel pare.</li>
+<li><code>weight(1f)</code>: reparteix l'espai restant entre fills d'un Row/Column; és un modifier d'àmbit (RowScope/ColumnScope).</li>
+<li><code>align(...)</code>: alineació dins el contenidor compatible.</li>
+<li><code>clickable { }</code>: afegeix interacció de clic.</li>
+<li><code>verticalScroll(state)</code> / <code>horizontalScroll(state)</code>: scroll no lazy.</li>
+<li><code>safeDrawingPadding()</code>: afegeix padding per evitar àrees del sistema on el contingut quedaria sota barres/retalls; import de foundation.</li></ul>
+<h3>Padding i ordre</h3>
+<pre><code>Modifier
+    .padding(16.dp)
+    .border(2.dp, Color.Red)
+    .padding(8.dp)</code></pre>
+<p>Els modifiers s'apliquen en ordre, de fora cap a dins: el primer <code>padding</code> separa el component de l'exterior; el <code>border</code> es dibuixa després; l'últim padding separa el contingut de la vora. Compose no té un modifier general <code>margin</code>: habitualment s'aconsegueix amb <code>padding</code> del pare o del mateix element.</p>
+<h3>weight i fillMax*</h3>
+<ul><li><code>weight(1f)</code> reparteix l'espai restant proporcionalment entre germans que també tenen weight.</li><li><code>fillMaxWidth()</code> demana ocupar l'amplada màxima que permeten les restriccions del pare.</li><li>Poden combinar-se, però no són equivalents: <code>weight</code> distribueix espai dins Row/Column; <code>fillMaxWidth/Height</code> omple l'espai màxim ofert. Un fill amb weight i fillMax pot quedar limitat per les restriccions del weight.</li></ul>
+<pre><code>Row(Modifier.fillMaxWidth()) {
+    Text("A", Modifier.weight(1f))
+    Text("B", Modifier.weight(2f))
+}</code></pre>
+<h3>Variants i signatures</h3><pre><code>Modifier.padding(all = 8.dp)
+Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+Modifier.padding(start = 4.dp, top = 8.dp, end = 4.dp, bottom = 8.dp)
+Modifier.padding(PaddingValues(16.dp))
+Modifier.size(width = 100.dp, height = 50.dp)
+Modifier.fillMaxWidth(0.5f)
+Modifier.fillMaxHeight(0.5f)
+Modifier.weight(1f, fill = false) // només Row/Column scope
+Modifier.clip(RoundedCornerShape(12.dp))
+    .background(Color.Red)
+    .border(2.dp, Color.Black, RoundedCornerShape(12.dp))</code></pre><p>fill=false permet que el fill sigui més petit que l’espai assignat. Un fill sense weight que ocupa tot l’eix principal pot deixar els fills amb weight sense espai. En un eix amb restriccions infinites (scroll), weight i fillMax no funcionen com en un contenidor acotat.</p></section>
+<section id="text"><h2>4. Text i Spacer</h2>
+<h3>Text — paràmetres habituals</h3>
+<pre><code>Text(
+    text = "Hola Compose",
+    modifier = Modifier,
+    color = MaterialTheme.colorScheme.primary,
+    fontSize = 20.sp,
+    fontWeight = FontWeight.Bold,
+    textAlign = TextAlign.Center,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    softWrap = true,
+    style = MaterialTheme.typography.titleLarge
+)</code></pre>
+<table><tr><th>Paràmetre</th><th>Funció</th></tr>
+<tr><td><code>text</code></td><td>Text a mostrar</td></tr><tr><td><code>color</code></td><td>Color del text</td></tr>
+<tr><td><code>fontSize</code></td><td>Mida en <code>sp</code></td></tr><tr><td><code>fontWeight</code></td><td>Gruix: <code>FontWeight.Bold</code>, <code>Normal</code>, etc.</td></tr>
+<tr><td><code>textAlign</code></td><td>Alineació del text: <code>TextAlign.Center</code>, <code>Start</code>, <code>End</code></td></tr>
+<tr><td><code>maxLines</code></td><td>Màxim de línies</td></tr><tr><td><code>minLines</code></td><td>Mínim de línies</td></tr>
+<tr><td><code>overflow</code></td><td><code>TextOverflow.Clip</code>, <code>Ellipsis</code>, <code>Visible</code></td></tr>
+<tr><td><code>softWrap</code></td><td>Permet salt de línia automàtic</td></tr><tr><td><code>style</code></td><td>Aplica un TextStyle</td></tr></table>
+<p><code>TextOverflow.Ellipsis</code> mostra … quan el text queda tallat, habitualment amb <code>maxLines</code>.</p>
+<h3>Spacer</h3>
+<p><code>Spacer</code> ocupa l'espai disponible dins Row/Column. Amb <code>weight</code> pot empènyer elements cap als extrems.</p>
+<pre><code>Row(Modifier.fillMaxWidth()) {
+    Text("Esquerra")
+    Spacer(Modifier.weight(1f))
+    Text("Dreta")
+}</code></pre>
+<h3>Valors de text i espaiat</h3><pre><code>FontWeight.Thin // 100
+FontWeight.ExtraLight // 200
+FontWeight.Light // 300
+FontWeight.Normal // 400
+FontWeight.Medium // 500
+FontWeight.SemiBold // 600
+FontWeight.Bold // 700
+FontWeight.ExtraBold // 800
+FontWeight.Black // 900
+// TextAlign: Start, End, Left, Right, Center, Justify
+// TextOverflow: Clip, Ellipsis, Visible
+Spacer(Modifier.width(16.dp))
+Spacer(Modifier.height(16.dp))</code></pre><p>Altres paràmetres de Text: fontFamily, fontStyle, letterSpacing, lineHeight, textDecoration. textAlign alinea dins l’amplada del Text, no el composable dins el pare.</p></section>
+<section id="theme"><h2>5. Material 3, Theme, colors, Typography i Shapes</h2>
+<p><b>Material 3</b> és el sistema de disseny de Google/Android: defineix components, estils, colors, tipografia, formes i comportaments visuals coherents. <code>MaterialTheme</code> proporciona aquests valors als Composables descendents mitjançant CompositionLocal.</p>
+<h3>Fitxers habituals generats per la plantilla</h3>
+<ul><li><code>Color.kt</code>: declara els colors.</li><li><code>Theme.kt</code>: configura el tema, esquemes de color i mode clar/fosc.</li><li><code>Type.kt</code>: declara estils tipogràfics.</li></ul>
+<pre><code>// Color.kt
+val PurpleLight = Color(0xFFD0BCFF)
+val PurpleDark = Color(0xFF6650A4)
+
+// Theme.kt (esquema simplificat)
+private val LightColors = lightColorScheme(
+    primary = PurpleDark,
+    secondary = PurpleLight,
+    background = Color.White
+)
+
+@Composable
+fun AppTheme(content: @Composable () -&gt; Unit) {
+    MaterialTheme(
+        colorScheme = LightColors,
+        typography = Typography,
+        shapes = Shapes,
+        content = content
+    )
+}
+
+// A l'arrel de l'app
+AppTheme {
+    App()
+}</code></pre>
+<h3>Com consumir el tema</h3>
+<pre><code>MaterialTheme.colorScheme.primary
+MaterialTheme.colorScheme.onPrimary
+MaterialTheme.colorScheme.secondary
+MaterialTheme.colorScheme.background
+MaterialTheme.colorScheme.surface
+MaterialTheme.colorScheme.onSurface
+MaterialTheme.typography.titleLarge
+MaterialTheme.typography.bodyMedium
+MaterialTheme.shapes.medium</code></pre>
+<table><tr><th>Color role</th><th>Ús habitual</th></tr>
+<tr><td><code>primary</code> / <code>onPrimary</code></td><td>Accions principals i contingut sobre el color primary</td></tr>
+<tr><td><code>secondary</code> / <code>onSecondary</code></td><td>Èmfasi secundari</td></tr>
+<tr><td><code>tertiary</code> / <code>onTertiary</code></td><td>Èmfasi complementari</td></tr>
+<tr><td><code>background</code> / <code>onBackground</code></td><td>Fons general i contingut sobre el fons</td></tr>
+<tr><td><code>surface</code> / <code>onSurface</code></td><td>Superfícies: cards, menús, components</td></tr>
+<tr><td><code>error</code> / <code>onError</code></td><td>Errors i contingut sobre el color d'error</td></tr>
+<tr><td><code>outline</code></td><td>Vores i contorns</td></tr></table>
+<p><code>on...</code> indica el color del contingut que es dibuixa sobre el color corresponent. No cal limitar-se als rols anteriors: es poden declarar colors propis a Color.kt i referenciar-los des de qualsevol fitxer del mateix package/import.</p>
+<h3>Colors i defaults dels components</h3>
+<p>Molts components Material 3 accepten un paràmetre <code>colors</code> que rep un objecte creat amb una funció <code>...Defaults.colors(...)</code>. No és una plantilla: és una API que construeix el conjunt de colors del component.</p>
+<pre><code>Button(
+    onClick = {},
+    colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary
+    )
+) { Text("Acció") }
+
+TextField(
+    value = text,
+    onValueChange = { text = it },
+    colors = TextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surface
+    )
+)</code></pre>
+<p><code>ButtonDefaults</code>, <code>SwitchDefaults</code>, <code>TextFieldDefaults</code>, etc. ofereixen configuracions predeterminades i fàbriques de colors. Si no cal personalitzar, omet <code>colors</code> i utilitza els defaults del tema.</p>
+<h3>Sobreescriure TextStyle de Material 3</h3>
+<pre><code>val AppTypography = Typography(
+    titleLarge = TextStyle(
+        fontSize = 24.sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = 30.sp
+    ),
+    bodyMedium = TextStyle(
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    )
+)</code></pre>
+<p>Després passa <code>typography = AppTypography</code> a <code>MaterialTheme</code>. Pots modificar només els estils que t'interessen i conservar els valors per defecte per als altres.</p>
+<h3>Catàleg de tipografia, formes i Defaults</h3><table><tr><th>Propietat de MaterialTheme</th><th>Valors</th></tr><tr><td>typography</td><td>displayLarge, displayMedium, displaySmall; headlineLarge, headlineMedium, headlineSmall; titleLarge, titleMedium, titleSmall; bodyLarge, bodyMedium, bodySmall; labelLarge, labelMedium, labelSmall</td></tr><tr><td>shapes</td><td>extraSmall, small, medium, large, extraLarge</td></tr><tr><td>colorScheme</td><td>primaryContainer/onPrimaryContainer, secondaryContainer/onSecondaryContainer, tertiaryContainer/onTertiaryContainer, errorContainer/onErrorContainer, surfaceVariant/onSurfaceVariant, outlineVariant, inverseSurface, inverseOnSurface, inversePrimary, surfaceTint, scrim</td></tr></table><pre><code>Card(
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    shape = MaterialTheme.shapes.medium
+) { Text("Targeta") }
+TopAppBar(
+    title = { Text("Inici") },
+    colors = TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        titleContentColor = MaterialTheme.colorScheme.onPrimary
+    )
+)
+Text("Hola", style = MaterialTheme.typography.bodyLarge.copy(
+    fontWeight = FontWeight.Bold, fontSize = 18.sp
+))</code></pre><p>CardDefaults.cardColors és correcte; ButtonDefaults.cardColors no existeix. TopAppBar pot requerir @OptIn(ExperimentalMaterial3Api::class) segons la versió.</p></section>
+<section id="resources"><h2>6. Resources i traduccions</h2>
+<p>Els recursos d'Android viuen a <code>app/src/main/res/</code>. Es recuperen des de Compose amb funcions específiques.</p>
+<table><tr><th>Recurs</th><th>Funció</th></tr>
+<tr><td>Text de <code>strings.xml</code></td><td><code>stringResource(R.string.nom)</code></td></tr>
+<tr><td>Color XML</td><td><code>colorResource(R.color.nom)</code></td></tr>
+<tr><td>Imatge drawable</td><td><code>painterResource(R.drawable.nom)</code></td></tr>
+<tr><td>Dimensió</td><td><code>dimensionResource(R.dimen.nom)</code></td></tr></table>
+<pre><code>Text(text = stringResource(R.string.salutacio))
+Image(
+    painter = painterResource(R.drawable.logo),
+    contentDescription = stringResource(R.string.logo_desc)
+)</code></pre>
+<h3>Traduccions</h3>
+<p>Text per defecte: <code>res/values/strings.xml</code>. Traducció catalana: <code>res/values-ca/strings.xml</code>; castellana: <code>res/values-es/strings.xml</code>. Mateix nom de recurs a cada fitxer; Android selecciona l'idioma segons la configuració del dispositiu i utilitza el recurs per defecte si no hi ha traducció.</p>
+<pre><code>&lt;!-- res/values/strings.xml --&gt;
+&lt;resources&gt;
+    &lt;string name="salutacio"&gt;Hello&lt;/string&gt;
+&lt;/resources&gt;
+
+&lt;!-- res/values-ca/strings.xml --&gt;
+&lt;resources&gt;
+    &lt;string name="salutacio"&gt;Hola&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+</section>
+<section id="state"><h2>7. remember, mutableStateOf i State Hoisting</h2>
+<h3>Estat local</h3>
+<pre><code>var comptador by remember {
+    mutableStateOf(0)
+}
+
+Button(onClick = { comptador++ }) {
+    Text("Valor: $comptador")
+}</code></pre>
+<ul><li><code>mutableStateOf(valor)</code>: crea un estat observable; quan canvia, Compose invalida/recompon els Composables que el llegeixen.</li><li><code>remember { ... }</code>: conserva el valor entre recomposicions mentre la crida continua en la mateixa posició de composició.</li><li><code>by</code>: delegació de propietat Kotlin; permet llegir/escriure directament la propietat en lloc de fer <code>state.value</code>.</li><li>Sense <code>by</code>: <code>val state = remember { mutableStateOf(false) }</code>, accés amb <code>state.value</code>.</li></ul>
+<h3>State Hoisting</h3>
+<p>Moure l'estat cap a un pare comú i passar al fill el valor (lectura) i un callback per comunicar canvis (escriptura). Això fa el fill més reutilitzable i facilita controlar-lo des de fora.</p>
+<pre><code>@Composable
+fun Pare() {
+    var nom by remember { mutableStateOf("") }
+    Fill(
+        valor = nom,
+        onValorCanviat = { nom = it }
+    )
+}
+
+@Composable
+fun Fill(valor: String, onValorCanviat: (String) -&gt; Unit) {
+    TextField(value = valor, onValueChange = onValorCanviat)
+}</code></pre>
+<p><b>Quan fer-ho:</b> quan el pare o diversos components necessiten llegir/controlar el mateix estat, quan cal coordinar fills, o quan vols un component controlat i reutilitzable. <b>Quan no cal:</b> estat estrictament intern del component, sense necessitat de compartir-lo ni controlar-lo des de fora. Principi: estat al nivell més baix possible que sigui suficient, però comú a tots els lectors/escriptors.</p>
+<h3>Amb .value, delegació i claus</h3><pre><code>val estat = remember { mutableStateOf(0) }
+estat.value++
+var valor by remember { mutableStateOf(0) }
+valor++
+var nom by remember { mutableStateOf&lt;String?&gt;(null) }
+val calcul = remember(valor) { valor * 2 }
+// Per a valors desables durant recreacions:
+var text by rememberSaveable { mutableStateOf("") }</code></pre><p>remember conserva un valor mentre la crida roman en composició; mutableStateOf fa observable el canvi. Mutar internament una llista ordinària no implica notificació: reassigna una llista nova o usa mutableStateListOf(). by és delegació de propietats, no una còpia del valor.</p></section>
+<section id="callbacks"><h2>8. Lambdes i callbacks</h2>
+<p>Una lambda és una funció anònima. Un callback és una funció que es passa a un altre component perquè aquest l'executi quan succeeix alguna cosa.</p>
+<pre><code>val suma: (Int, Int) -&gt; Int = { a, b -&gt; a + b }
+
+@Composable
+fun ElMeuButton(
+    text: String,
+    onClick: () -&gt; Unit
+) {
+    Button(onClick = onClick) { Text(text) }
+}</code></pre>
+<table><tr><th>Signatura</th><th>Significat</th></tr>
+<tr><td><code>() -&gt; Unit</code></td><td>Cap paràmetre, no retorna valor</td></tr>
+<tr><td><code>(Int) -&gt; Unit</code></td><td>Rep Int, no retorna valor</td></tr>
+<tr><td><code>(String) -&gt; Unit</code></td><td>Rep String, no retorna valor</td></tr>
+<tr><td><code>(Boolean) -&gt; Unit</code></td><td>Rep Boolean, no retorna valor</td></tr>
+<tr><td><code>() -&gt; Int</code></td><td>No rep res, retorna Int</td></tr>
+<tr><td><code>@Composable () -&gt; Unit</code></td><td>Lambda que pot cridar Composables</td></tr>
+<tr><td><code>@Composable (PaddingValues) -&gt; Unit</code></td><td>Lambda Composable que rep PaddingValues</td></tr></table>
+<pre><code>// Passar el callback (no executar-lo ara)
+Button(onClick = onIncrement) { Text("Sumar") }
+
+// També vàlid: lambda que crida el callback quan es premi
+Button(onClick = { onIncrement() }) { Text("Sumar") }
+
+// Incorrecte si onIncrement retorna Unit:
+Button(onClick = onIncrement()) { Text("Sumar") }
+
+// Un sol paràmetre: it
+Switch(checked = actiu, onCheckedChange = { actiu = it })</code></pre>
+<p>Les lambdes finals es poden escriure fora dels parèntesis si l'últim paràmetre de la funció és una funció: <code>ElMeuButton(text = "OK") { ... }</code>.</p>
+</section>
+<section id="controls"><h2>9. Button, Switch i Text clickable</h2>
+<h3>Button Material 3</h3>
+<pre><code>Button(
+    onClick = { /* acció */ },
+    modifier = Modifier,
+    enabled = true,
+    colors = ButtonDefaults.buttonColors(),
+    shape = MaterialTheme.shapes.medium
+) {
+    Text("Prem")
+}</code></pre>
+<p><code>onClick: () -&gt; Unit</code> és el callback obligatori. Altres variants: <code>OutlinedButton</code>, <code>TextButton</code>, <code>ElevatedButton</code>, <code>FilledTonalButton</code>, <code>IconButton</code>.</p>
+<h3>Switch</h3>
+<pre><code>Switch(
+    checked = activat,
+    onCheckedChange = { nouValor -&gt; activat = nouValor },
+    enabled = true
+)</code></pre>
+<p><code>checked</code> és l'estat actual (<code>Boolean</code>); <code>onCheckedChange: (Boolean) -&gt; Unit</code> comunica el nou valor.</p>
+<h3>Text clicable</h3>
+<pre><code>Text(
+    text = "Més informació",
+    modifier = Modifier.clickable { /* acció */ }
+)
+
+// Alternativa Material 3
+TextButton(onClick = { /* acció */ }) {
+    Text("Més informació")
+}</code></pre>
+<p><code>Modifier.clickable</code> serveix per fer clicable qualsevol element compatible; <code>TextButton</code> és un botó Material 3 amb aparença de text.</p>
+</section>
+<section id="lazy"><h2>10. Laziness: LazyColumn, LazyRow i Grid</h2>
+<p>Els contenidors lazy componen i gestionen els elements necessaris per a la visualització i el scroll, en lloc de compondre tota la llista alhora.</p>
+<pre><code>LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    state = rememberLazyListState()
+) {
+    item { Text("Capçalera") }
+
+    items(persones, key = { persona -&gt; persona.id }) { persona -&gt;
+        Text(persona.nom)
+    }
+
+    itemsIndexed(persones) { index, persona -&gt;
+        Text("$index - ${persona.nom}")
+    }
+}</code></pre>
+<table><tr><th>Sintaxi</th><th>Ús</th></tr>
+<tr><td><code>LazyColumn { }</code></td><td>Llista vertical lazy</td></tr><tr><td><code>LazyRow { }</code></td><td>Llista horitzontal lazy</td></tr>
+<tr><td><code>item { }</code></td><td>Un element individual</td></tr><tr><td><code>items(count) { index -&gt; }</code></td><td>Nombre determinat d'elements</td></tr>
+<tr><td><code>items(llista) { element -&gt; }</code></td><td>Un element per cada valor de la llista</td></tr>
+<tr><td><code>itemsIndexed(llista) { index, element -&gt; }</code></td><td>Accés a índex i element</td></tr>
+<tr><td><code>key = { it.id }</code></td><td>Clau estable i única per identificar cada element</td></tr>
+<tr><td><code>rememberLazyListState()</code></td><td>Recorda posició/estat de la LazyList</td></tr>
+<tr><td><code>LazyVerticalGrid(columns = GridCells.Fixed(2))</code></td><td>Quadrícula de dues columnes</td></tr></table>
+<h3>Com funciona key?</h3>
+<p>Sense key, la identitat dels elements es basa principalment en la posició. Amb <code>key</code>, Compose identifica l'element pel valor únic i estable indicat, encara que canviï de posició. Això ajuda a conservar correctament la identitat/estat quan s'insereixen, eliminen o reordenen elements.</p>
+<pre><code>items(
+    items = persones,
+    key = { persona -&gt; persona.id }
+) { persona -&gt;
+    Text(persona.nom)
+}</code></pre>
+<p><code>persona</code> no és una paraula especial: és el nom que donem al paràmetre lambda. El tipus es dedueix de la llista <code>persones</code>. Amb un sol paràmetre també es pot usar <code>it</code>.</p>
+<div class="note"><b>Column vs LazyColumn:</b> Column compon tots els fills. <code>Column(Modifier.verticalScroll(rememberScrollState()))</code> permet scroll però continua sense ser lazy. Per llistes grans, habitualment LazyColumn.</div>
+</section>
+<section id="scroll"><h2>11. Scroll normal</h2>
+<pre><code>Column(
+    modifier = Modifier.verticalScroll(rememberScrollState())
+) {
+    // contingut
+}
+
+Row(
+    modifier = Modifier.horizontalScroll(rememberScrollState())
+) {
+    // contingut
+}</code></pre>
+<ul><li><code>verticalScroll(state)</code>: scroll vertical.</li><li><code>horizontalScroll(state)</code>: scroll horitzontal.</li><li><code>rememberScrollState()</code>: conserva la posició de scroll entre recomposicions.</li></ul>
+<p>Per fer que dues columnes es desplacin juntes exactament, posa-les dins d'un únic contenidor scrolleable (per exemple, un Row amb <code>verticalScroll</code>). No comparteixis el mateix ScrollState entre dos contenidors de scroll independents.</p>
+</section>
+<section id="scaffold"><h2>12. Scaffold (Material 3)</h2>
+<p><code>Scaffold</code> proporciona l'estructura habitual d'una pantalla: barres, FAB, Snackbar i contingut principal.</p>
+<pre><code>Scaffold(
+    topBar = {
+        TopAppBar(title = { Text("Títol") })
+    },
+    bottomBar = {
+        NavigationBar { /* NavigationBarItem(...) */ }
+    },
+    floatingActionButton = {
+        FloatingActionButton(onClick = {}) {
+            Icon(Icons.Default.Add, contentDescription = "Afegir")
+        }
+    },
+    snackbarHost = { /* SnackbarHost(...) */ }
+) { innerPadding -&gt;
+    Column(
+        modifier = Modifier
+            .padding(innerPadding)
+            .fillMaxSize()
+    ) {
+        Text("Contingut")
+    }
+}</code></pre>
+<table><tr><th>Paràmetre</th><th>Funció</th></tr>
+<tr><td><code>topBar</code></td><td>Barra superior</td></tr><tr><td><code>bottomBar</code></td><td>Barra inferior</td></tr>
+<tr><td><code>floatingActionButton</code></td><td>Botó flotant</td></tr><tr><td><code>snackbarHost</code></td><td>Contenidor de Snackbar</td></tr>
+<tr><td><code>contentWindowInsets</code></td><td>Insets de finestra aplicats al contingut</td></tr>
+<tr><td><code>content</code></td><td>Lambda final que rep <code>PaddingValues</code></td></tr></table>
+<p><code>innerPadding</code> és el <code>PaddingValues</code> proporcionat per Scaffold perquè el contingut respecti l'espai de les barres. Normalment s'aplica amb <code>Modifier.padding(innerPadding)</code> al contenidor arrel del contingut.</p>
+<h3>Scaffold reutilitzable — patró de lambda</h3>
+<pre><code>@Composable
+fun MyScaffold(
+    title: String,
+    content: @Composable (PaddingValues) -&gt; Unit
+) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(title) }) }
+    ) { innerPadding -&gt;
+        content(innerPadding)
+    }
+}
+
+// Ús
+MyScaffold(title = "Inici") { innerPadding -&gt;
+    Column(Modifier.padding(innerPadding)) {
+        Text("Hola")
+    }
+}</code></pre>
+<p><code>content</code> és una lambda Composable que rep un <code>PaddingValues</code>. Scaffold crea el valor; el component reutilitzable el rep a la lambda interna i el transmet a la lambda externa.</p>
+<h3>Slots configurables</h3><pre><code>@Composable
+fun MyScaffold(
+    topBar: @Composable () -&gt; Unit = {},
+    bottomBar: @Composable () -&gt; Unit = {},
+    content: @Composable (PaddingValues) -&gt; Unit
+) {
+    Scaffold(topBar = topBar, bottomBar = bottomBar) { innerPadding -&gt;
+        content(innerPadding)
+    }
+}
+// Ús dins un composable:
+MyScaffold(topBar = { Text("Títol") }) { padding -&gt;
+    Column(Modifier.padding(padding)) { Text("Contingut") }
+}</code></pre><p>Altres paràmetres: modifier, snackbarHost, floatingActionButton, floatingActionButtonPosition (FabPosition.Start, Center, End), containerColor, contentColor, contentWindowInsets. Evita duplicar el padding del sistema.</p></section>
+<section id="navigation"><h2>13. Navigation Compose tipada amb @Serializable</h2>
+<p>Navigation permet navegar entre destinacions mitjançant un controlador, un NavHost i destinacions definides amb composable.</p>
+<h3>Definir destinacions</h3>
+<pre><code>import kotlinx.serialization.Serializable
+
+@Serializable
+object Inici
+
+@Serializable
+object Configuracio
+
+@Serializable
+data class Detalls(val id: Int, val nom: String)</code></pre>
+<p><code>object</code>: ruta sense arguments, una sola instància. <code>data class</code>: ruta amb arguments. Les destinacions han de ser serialitzables.</p>
+<h3>NavHost i composable tipat</h3>
+<pre><code>@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = Inici
+    ) {
+        composable&lt;Inici&gt; {
+            IniciScreen()
+        }
+
+        composable&lt;Configuracio&gt; {
+            ConfiguracioScreen()
+        }
+
+        composable&lt;Detalls&gt; { backStackEntry -&gt;
+            val ruta = backStackEntry.toRoute&lt;Detalls&gt;()
+            DetallsScreen(id = ruta.id, nom = ruta.nom)
+        }
+    }
+}</code></pre>
+<ul><li><code>rememberNavController()</code>: crea i recorda el controlador.</li><li><code>NavHost</code>: allotja les destinacions i mostra la ruta actual.</li><li><code>startDestination</code>: ruta inicial.</li><li><code>composable&lt;Inici&gt; { }</code>: associa el tipus de ruta amb el contingut de pantalla.</li><li><code>backStackEntry</code>: entrada actual a la pila de navegació.</li><li><code>toRoute&lt;Detalls&gt;()</code>: recupera els arguments tipats.</li></ul>
+<h3>Navegar i tornar</h3>
+<pre><code>navController.navigate(Configuracio)
+navController.navigate(Detalls(id = 25, nom = "Anna"))
+navController.popBackStack()
+navController.navigateUp()</code></pre>
+<p><code>navigate()</code> navega a una destinació; <code>popBackStack()</code> elimina la destinació actual i torna a l'anterior; <code>navigateUp()</code> navega cap amunt en la jerarquia.</p>
+<div class="note"><b>Configuració:</b> cal la dependència Navigation Compose i el plugin Kotlin Serialization configurat al projecte. La sintaxi tipada <code>composable&lt;T&gt;</code> és la que hem treballat. No s'inclou aquí cap patró combinat de NavHost amb Scaffold reutilitzable: queda pendent la implementació pròpia que passaràs.</div>
+<h3>Dependències Gradle (Kotlin DSL)</h3><p>Consulta la configuració completa a <a href="#dependencies">Dependències i configuració ràpida</a>.</p><pre><code>import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
+
+@Composable
+fun IniciScreen(navController: NavHostController) {
+    Button(onClick = { navController.navigate(Configuracio) }) {
+        Text("Configuració")
+    }
+}</code></pre></section>
+<section id="signatures"><h2>14. Resum de signatures i noms per memoritzar</h2>
+<table><tr><th>API</th><th>Signatura / exemple</th></tr>
+<tr><td>Callback clic</td><td><code>() -&gt; Unit</code></td></tr>
+<tr><td>Callback valor</td><td><code>(Boolean) -&gt; Unit</code>, <code>(String) -&gt; Unit</code></td></tr>
+<tr><td>Composable slot</td><td><code>@Composable () -&gt; Unit</code></td></tr>
+<tr><td>Contingut amb padding</td><td><code>@Composable (PaddingValues) -&gt; Unit</code></td></tr>
+<tr><td>Scroll</td><td><code>verticalScroll(rememberScrollState())</code></td></tr>
+<tr><td>Modifier clicable</td><td><code>Modifier.clickable { }</code></td></tr>
+<tr><td>Estat</td><td><code>remember { mutableStateOf(valor) }</code></td></tr>
+<tr><td>Delegació</td><td><code>var x by remember { mutableStateOf(...) }</code></td></tr>
+<tr><td>Lazy state</td><td><code>rememberLazyListState()</code></td></tr>
+<tr><td>Navigation controller</td><td><code>rememberNavController()</code></td></tr>
+<tr><td>Ruta tipada</td><td><code>@Serializable object Ruta</code></td></tr>
+<tr><td>Argument tipat</td><td><code>@Serializable data class Ruta(val id: Int)</code></td></tr>
+<tr><td>Recuperar ruta</td><td><code>backStackEntry.toRoute&lt;Ruta&gt;()</code></td></tr></table>
+</section>
+<section id="imports"><h2>15. Imports habituals</h2>
+<pre><code>// Compose UI / layout
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+
+// State
+import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+// Material 3
+import androidx.compose.material3.*
+
+// Lazy
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.*
+
+// Resources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.colorResource
+
+// Navigation tipada
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.*
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable</code></pre>
+<p class="small">Els imports exactes depenen de les APIs utilitzades i de les versions del projecte; Android Studio pot completar-los automàticament.</p>
+<pre><code>import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+// R: importa el R del namespace del teu projecte</code></pre></section>
+<p class="small">Document de treball basat en els conceptes tractats al xat. Pràctica, exercicis de classe, composables específics de Xevi i enunciats pendents d'incorporar quan els passis.</p>
+</div></main>
+<script>const input=document.getElementById('search'), sections=[...document.querySelectorAll('main section')], count=document.getElementById('count');
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const index=sections.map(s=>norm(s.textContent));
+function filter(){const q=norm(input.value.trim()).split(/\s+/).filter(Boolean);let shown=0;sections.forEach((s,i)=>{const match=q.every(w=>index[i].includes(w));s.classList.toggle('hidden',!match);shown+=Number(match);});count.textContent=`${shown} de ${sections.length} apartats visibles`;}
+input.addEventListener('input',filter);document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',()=>{input.value='';filter();}));filter();</script>
+</body></html>

@@ -1,0 +1,16 @@
+    implementation("androidx.compose.material:material-icons-extended")
+	
+	Icon(
+                imageVector =
+                    if (activa)
+                        Icons.Filled.ArrowDropUp
+                    else
+                        Icons.Filled.ArrowDropDown,
+                contentDescription =
+                    if (activa)
+                        "DropUp"
+                    else
+                        "arrowDown",
+                modifier
+                    .size((fontSize + 2).dp)
+                    .clickable {activa = !activa})

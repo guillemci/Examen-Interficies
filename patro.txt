@@ -1,0 +1,6 @@
+-si defineixes una size en una row i dints la row defineixes Texts amb max width, s'adaptaran al maxWidth
+
+-pots pasar una crida d'una lambda dints una lambda
+
+-usar stateless sempre que sigui una dada que necesiti coneixer tota l'aplicacio
+
